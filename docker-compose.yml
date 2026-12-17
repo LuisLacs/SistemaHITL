@@ -1,31 +1,27 @@
-version: '3.8'
-
 services:
-  postgres_db:
-    image: postgres:15
-    container_name: cidesi_postgres
-    environment:
-      POSTGRES_USER: root
-      POSTGRES_PASSWORD: rootpassword
-      POSTGRES_DB: hitl_users
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cidesi-hitl-backend
     restart: unless-stopped
-
-  mongo_db:
-    image: mongo:6
-    container_name: cidesi_mongo
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: rootpassword
     ports:
-      - "27017:27017"
+      - "3000:3000"
+    env_file:
+      - ./backend/.env
     volumes:
-      - mongodata:/data/db
-    restart: unless-stopped
+      # Monta tu carpeta local backend/dataset dentro del contenedor para leer RC1.ats y RC3.ats
+      - ./backend/dataset:/app/dataset
 
-volumes:
-  pgdata:
-  mongodata:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:3000
+    container_name: cidesi-hitl-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend

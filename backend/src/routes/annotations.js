@@ -22,7 +22,6 @@ function calcularGeometria(puntos) {
   };
 }
 
-// 1. Consultar un fotograma específico
 router.get('/frame/:frameId', async (req, res) => {
   try {
     const doc = await ThermalData.findOne({ frameId: req.params.frameId });
@@ -36,11 +35,16 @@ router.get('/frame/:frameId', async (req, res) => {
   }
 });
 
-// 2. Obtener todas las anotaciones de una secuencia
 router.get('/', async (req, res) => {
   try {
-    const { secuencia } = req.query;
-    const filtro = secuencia ? { frameId: { $regex: `^${secuencia}` } } : {};
+    const { secuencia, validadorId } = req.query;
+    const filtro = {};
+    if (secuencia) {
+      filtro.frameId = { $regex: `^${secuencia}` };
+    }
+    if (validadorId) {
+      filtro.validadorId = String(validadorId).trim().toLowerCase();
+    }
     const anotaciones = await ThermalData.find(filtro).sort({ frameId: 1 });
     res.status(200).json(anotaciones);
   } catch (error) {
@@ -49,7 +53,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// 3. Guardar o rectificar un fotograma individual (HITL)
 router.post('/', async (req, res) => {
   try {
     const {
@@ -64,12 +67,18 @@ router.post('/', async (req, res) => {
       tempMaxima,
       tempPromedio,
       incertidumbreAlgoritmo,
+      desplazamientoCentroidePx,
+      variacionAreaPct,
+      congruenciaTemporal,
+      motivoDuda,
       iouSimilitud,
       tiempoValidacionSeg,
       umbralRadiometrico,
       direccionSoldadura,
       material,
-      numeroCordones
+      numeroCordones,
+      comentarioExperto,
+      etiquetasRapidas
     } = req.body;
 
     const geometria = calcularGeometria(poligono);
@@ -92,12 +101,18 @@ router.post('/', async (req, res) => {
           areaPixeles: geometria.area,
           perimetroPixeles: geometria.perimetro,
           incertidumbreAlgoritmo: incertidumbreAlgoritmo || 0,
+          desplazamientoCentroidePx: desplazamientoCentroidePx || 0,
+          variacionAreaPct: variacionAreaPct || 0,
+          congruenciaTemporal: congruenciaTemporal ?? true,
+          motivoDuda: motivoDuda || 'Estable',
           iouSimilitud: iouSimilitud ?? 100,
           tiempoValidacionSeg: tiempoValidacionSeg || 0,
           umbralRadiometrico: umbralRadiometrico || 0,
           direccionSoldadura: direccionSoldadura || 'Derecha a Izquierda',
           material: material || 'Acero Inoxidable',
-          numeroCordones: numeroCordones || 1
+          numeroCordones: numeroCordones || 1,
+          comentarioExperto: comentarioExperto || '',
+          etiquetasRapidas: Array.isArray(etiquetasRapidas) ? etiquetasRapidas : []
         }
       },
       { upsert: true, new: true }
@@ -113,7 +128,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-// 4. NUEVO: Sincronización por Lote (Guarda múltiples frames pre-procesados sin sobrescribir los ya rectificados por el experto)
 router.post('/batch', async (req, res) => {
   try {
     const { frames } = req.body;
@@ -142,12 +156,18 @@ router.post('/batch', async (req, res) => {
                 areaPixeles: geometria.area,
                 perimetroPixeles: geometria.perimetro,
                 incertidumbreAlgoritmo: item.incertidumbreAlgoritmo || 12.0,
+                desplazamientoCentroidePx: item.desplazamientoCentroidePx || 0,
+                variacionAreaPct: item.variacionAreaPct || 0,
+                congruenciaTemporal: item.congruenciaTemporal ?? true,
+                motivoDuda: item.motivoDuda || 'Estable',
                 iouSimilitud: 100,
                 tiempoValidacionSeg: 0,
                 umbralRadiometrico: item.umbralRadiometrico || 218,
                 direccionSoldadura: item.direccionSoldadura || 'Derecha a Izquierda',
                 material: item.material || 'Acero Inoxidable',
-                numeroCordones: item.numeroCordones || 1
+                numeroCordones: item.numeroCordones || 1,
+                comentarioExperto: item.comentarioExperto || '',
+                etiquetasRapidas: item.etiquetasRapidas || []
               }
             }
           },

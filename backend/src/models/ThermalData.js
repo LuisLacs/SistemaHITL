@@ -29,9 +29,7 @@ const ThermalDataSchema = new mongoose.Schema({
     type: Boolean,
     default: null
   },
-  // Pre-segmentación generada por el algoritmo automático
   poligonoPreEtiquetado: [PuntoSchema],
-  // Segmentación final aprobada o corregida por el experto humano
   poligono: [PuntoSchema],
   metadatos: {
     tempMaxima: { type: Number, default: 0 },
@@ -39,12 +37,18 @@ const ThermalDataSchema = new mongoose.Schema({
     areaPixeles: { type: Number, default: 0 },
     perimetroPixeles: { type: Number, default: 0 },
     incertidumbreAlgoritmo: { type: Number, default: 0 },
-    iouSimilitud: { type: Number, default: 100 }, // % de coincidencia IA vs Experto
+    desplazamientoCentroidePx: { type: Number, default: 0 },
+    variacionAreaPct: { type: Number, default: 0 },
+    congruenciaTemporal: { type: Boolean, default: true },
+    motivoDuda: { type: String, default: 'Estable' },
+    iouSimilitud: { type: Number, default: 100 },
     tiempoValidacionSeg: { type: Number, default: 0 },
     umbralRadiometrico: { type: Number, default: 0 },
-    direccionSoldadura: { type: String, default: 'Izquierda a Derecha' },
-    material: { type: String, default: 'Acero Inoxidable 304L' },
-    numeroCordones: { type: Number, default: 1 }
+    direccionSoldadura: { type: String, default: 'Derecha a Izquierda' },
+    material: { type: String, default: 'Acero Inoxidable' },
+    numeroCordones: { type: Number, default: 1 },
+    comentarioExperto: { type: String, default: '' },
+    etiquetasRapidas: { type: [String], default: [] }
   },
   validadorId: { 
     type: String, 

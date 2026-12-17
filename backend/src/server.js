@@ -161,6 +161,9 @@ app.post('/api/auth/login', async (req, res) => {
 const annotationRoutes = require('./routes/annotations');
 app.use('/api/annotations', annotationRoutes);
 
+const atsRoutes = require('./routes/ats');
+app.use('/api/ats', atsRoutes);
+
 // Solo levantar el puerto con app.listen cuando estás en tu computadora local
 const PORT = process.env.PORT || 3000;
 if (process.env.NODE_ENV !== 'production') {

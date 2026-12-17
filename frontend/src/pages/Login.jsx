@@ -34,8 +34,9 @@ export default function Login() {
       });
 
       localStorage.setItem('token', response.data.token);
-      localStorage.setItem('expertId', response.data.usuario.id);
-      localStorage.setItem('expertEmail', email);
+      localStorage.setItem('expertId', response.data.user?.id || email.trim().toLowerCase());
+      localStorage.setItem('expertEmail', email.trim().toLowerCase());
+      localStorage.setItem('expertName', response.data.user?.name || email.trim().toLowerCase());
 
       navigate('/anotador');
     } catch (err) {
@@ -183,6 +184,7 @@ export default function Login() {
             Registrar cuenta
           </Link>
         </div>
+        
       </div>
 
       {/* Pie de página técnico minimalista */}
